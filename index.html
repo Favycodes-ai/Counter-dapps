@@ -4,22 +4,34 @@
   <meta charset="utf-8">
   <title>Counter Dapp</title>
   <style>
-    body { font-family: sans-serif; background: #0d1117; color: #e6edf3;
-           display: flex; flex-direction: column; align-items: center;
-           justify-content: center; height: 100vh; margin: 0; }
-    h1 { font-weight: 400; }
-    #count { font-size: 3rem; color: #58a6ff; }
-    button { margin-top: 20px; padding: 12px 32px; font-size: 1rem;
-             border: none; border-radius: 8px; background: #238636;
-             color: white; cursor: pointer; }
-    button:hover { background: #2ea043; }
+    * { box-sizing: border-box; }
+    body { font-family: sans-serif; margin: 0; height: 100vh;
+           display: flex; align-items: center; justify-content: center;
+           background: linear-gradient(135deg, #0d1117 0%, #101c3a 50%, #1a0b2e 100%); }
+    .card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px; padding: 48px 64px; text-align: center;
+            backdrop-filter: blur(10px); box-shadow: 0 8px 40px rgba(0,0,0,0.5); }
+    h1 { color: #e6edf3; font-weight: 300; margin: 0 0 8px; letter-spacing: 2px; text-transform: uppercase; font-size: 0.9rem; }
+    .num { font-size: 5rem; font-weight: 700;
+           background: linear-gradient(90deg, #58a6ff, #bc8cff);
+           -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+           margin: 16px 0 32px; transition: transform 0.2s; }
+    .num.pop { transform: scale(1.15); }
+    button { padding: 14px 40px; font-size: 1rem; font-weight: 600;
+             border: none; border-radius: 999px; cursor: pointer; color: white;
+             background: linear-gradient(90deg, #238636, #2ea043);
+             box-shadow: 0 4px 20px rgba(46,160,67,0.4); transition: all 0.2s; }
+    button:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(46,160,67,0.6); }
+    .addr { margin-top: 24px; font-size: 0.75rem; color: #8b949e; }
   </style>
 </head>
-
 <body>
-  <h1>My Counter</h1>
-  <p>Count: <span id="count">loading...</span></p>
-  <button id="inc">Increment</button>
+  <div class="card">
+    <h1>Counter Dapp</h1>
+    <div class="num" id="count">...</div>
+    <button id="inc">Increment</button>
+    <div class="addr">Sepolia · 0x2a83...3b83</div>
+  </div>
 
   <script src="ethers.js"></script>
 
@@ -37,7 +49,10 @@
 
     async function read() {
       const n = await contract.number();
-      document.getElementById("count").textContent = n.toString();
+      const el = document.getElementById("count");
+      el.textContent = n.toString();
+      el.classList.add("pop");
+      setTimeout(() => el.classList.remove("pop"), 200);
     }
 
     async function increment() {
