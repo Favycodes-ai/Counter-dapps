@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Counter Dapp</title>
+</head>
+<body>
+  <h1>My Counter</h1>
+  <p>Count: <span id="count">loading...</span></p>
+  <button id="inc">Increment</button>
+
+  <script src="ethers.js"></script>
+
+  <script>
+    const ADDRESS = "0x2a83e35658371A983E247b528769F4D600043b83";
+    const ABI = ["function number() view returns (uint256)", "function increment()"];
+
+    const provider = new ethers.providers.Web3Provider(window.ethereum);
+    const contract = new ethers.Contract(ADDRESS, ABI, provider);
+
+    async function connect() {
+      await provider.send("eth_requestAccounts", []);
+      read();
+    }
+
+    async function read() {
+      const n = await contract.number();
+      document.getElementById("count").textContent = n.toString();
+    }
+
+    async function increment() {
+      const signer = provider.getSigner();
+      const c = new ethers.Contract(ADDRESS, ABI, signer);
+      await c.increment();
+      read();
+    }
+
+    let connected = false;
+    document.getElementById("inc").onclick = async () => {
+      if (!connected) {
+        await connect();
+        connected = true;
+      } else {
+        await increment();
+      }
+    };
+  </script>
+</body>
+</html>
