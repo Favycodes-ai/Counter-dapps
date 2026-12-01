@@ -20,8 +20,9 @@
     button { padding: 14px 40px; font-size: 1rem; font-weight: 600;
              border: none; border-radius: 999px; cursor: pointer; color: white;
              background: linear-gradient(90deg, #238636, #2ea043);
-             box-shadow: 0 4px 20px rgba(46,160,67,0.4); transition: all 0.2s; }
+             box-shadow: 0 4px 20px rgba(46,160,67,0.4); transition: all 0.2s; margin: 4px; }
     button:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(46,160,67,0.6); }
+    #resetBtn { background: linear-gradient(90deg, #9e6a03, #bb8009); box-shadow: 0 4px 20px rgba(187,128,9,0.4); }
     .addr { margin-top: 24px; font-size: 0.75rem; color: #8b949e; }
   </style>
 </head>
@@ -29,7 +30,9 @@
   <div class="card">
     <h1>Counter Dapp</h1>
     <div class="num" id="count">...</div>
+    <button id="dec">Decrement</button>
     <button id="inc">Increment</button>
+    <button id="resetBtn">Reset</button>
     <div class="addr">Sepolia · 0x2a83...3b83</div>
   </div>
 
@@ -37,7 +40,7 @@
 
   <script>
     const ADDRESS = "0x2a83e35658371A983E247b528769F4D600043b83";
-    const ABI = ["function number() view returns (uint256)", "function increment()"];
+    const ABI = ["function number() view returns (uint256)", "function increment()", "function decrement()", "function setNumber(uint256)"];
 
     const provider = new ethers.providers.Web3Provider(window.ethereum);
     const contract = new ethers.Contract(ADDRESS, ABI, provider);
@@ -55,10 +58,11 @@
       setTimeout(() => el.classList.remove("pop"), 200);
     }
 
-    async function increment() {
+    async function write(fn) {
       const signer = provider.getSigner();
       const c = new ethers.Contract(ADDRESS, ABI, signer);
-      await c.increment();
+      const tx = await fn(c);
+      await tx.wait();
       read();
     }
 
@@ -68,8 +72,16 @@
         await connect();
         connected = true;
       } else {
-        await increment();
+        await write(c => c.increment());
       }
+    };
+    document.getElementById("dec").onclick = async () => {
+      if (!connected) await connect();
+      await write(c => c.decrement());
+    };
+    document.getElementById("resetBtn").onclick = async () => {
+      if (!connected) await connect();
+      await write(c => c.setNumber(0));
     };
   </script>
 </body>
